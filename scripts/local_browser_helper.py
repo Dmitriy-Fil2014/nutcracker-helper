@@ -19,11 +19,13 @@ POLL_SECONDS = 30
 
 class CallbackHandler(BaseHTTPRequestHandler):
     result = {}
+    event = threading.Event()
     def do_GET(self):
         parsed = urllib.parse.urlparse(self.path)
         if parsed.path != "/callback":
             self.send_response(404); self.end_headers(); return
         CallbackHandler.result = dict(urllib.parse.parse_qs(parsed.query))
+        CallbackHandler.event.set()
         body = b"Authorization response received. You can return to the Nutcracker Helper window."
         self.send_response(200); self.send_header("Content-Type","text/plain; charset=utf-8")
         self.send_header("Content-Length",str(len(body))); self.end_headers(); self.wfile.write(body)
@@ -53,8 +55,8 @@ def yandex_oauth_in_browser(context):
     challenge = b64url(hashlib.sha256(verifier.encode()).digest())
     state = secrets.token_urlsafe(32)
     CallbackHandler.result = {}
+    CallbackHandler.event.clear()
     server = HTTPServer(("127.0.0.1",8765), CallbackHandler)
-    server.timeout = 1
     thread = threading.Thread(target=server.serve_forever, daemon=True); thread.start()
     params = urllib.parse.urlencode({
         "response_type":"code","client_id":CLIENT_ID,"redirect_uri":REDIRECT_URI,
@@ -65,10 +67,10 @@ def yandex_oauth_in_browser(context):
     print("Открылся Яндекс ID. Если Яндекс попросит, войдите и подтвердите доступ в этом окне.")
     deadline = time.time()+240
     try:
-        while time.time()<deadline and not CallbackHandler.result:
-            server.handle_request()
+        CallbackHandler.event.wait(max(0, deadline-time.time()))
         result = CallbackHandler.result
     finally:
+        server.shutdown()
         server.server_close()
     if not result:
         raise RuntimeError("Не получен ответ OAuth за 4 минуты. Проверьте Redirect URI в Яндекс OAuth.")
@@ -108,15 +110,13 @@ def click_official_yandex_login(page, context):
             chosen.click()
         auth_page = popup_info.value
     except PlaywrightTimeout:
-        try:
-            chosen.click(timeout=5000)
-        except Exception as exc:
-            print("Не удалось нажать официальную кнопку входа:", exc); return
         auth_page = page
     print("Открыл официальный переход Яндекс ID с сайта russia.ru.")
     print("Ожидаю возврата на russia.ru; если появится CAPTCHA/подтверждение, выполните его вручную.")
     try:
-        auth_page.wait_for_url("**russia.ru/**", timeout=120000)
+        auth_page.wait_for_timeout(5000)
+        if "russia.ru" not in auth_page.url:
+            auth_page.wait_for_url("**russia.ru/**", timeout=120000)
     except PlaywrightTimeout:
         print("Автоматический возврат не подтверждён. Оставляю браузер открытым для ручного завершения.")
         return
