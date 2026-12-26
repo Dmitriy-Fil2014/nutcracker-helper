@@ -20,10 +20,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install playwright
           playwright install --with-deps chromium
-      - name: Open russia.ru and verify login
-        env:
-          RUSSIA_LOGIN: ${{ secrets.RUSSIA_LOGIN }}
-          RUSSIA_PASSWORD: ${{ secrets.RUSSIA_PASSWORD }}
+      - name: Open russia.ru and locate Yandex ID sign-in
         run: python scripts/login_check.py
       - name: Upload diagnostic screenshots
         if: always()
