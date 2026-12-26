@@ -4,6 +4,6 @@
   "open_time": null,
   "minutes_before": 5,
   "minutes_after": 10,
-  "poll_interval_seconds": 15,
+  "poll_interval_seconds": 10,
   "enabled": false
 }
