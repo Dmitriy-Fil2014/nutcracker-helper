@@ -10,7 +10,7 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = json.loads((ROOT / "schedule.json").read_text(encoding="utf-8"))
 TZ = ZoneInfo(CONFIG.get("timezone", "Europe/Moscow"))
-URL = "https://russia.ru/events/multizanrovyi-spektakl"
+URL = "https://russia.ru/events/multizanrovyi-spektakl-shhelkuncik"
 
 def log(message):
     print(f"[{datetime.now(TZ).isoformat(timespec='seconds')}] {message}", flush=True)
@@ -26,15 +26,14 @@ now = datetime.now(TZ)
 
 if now < start:
     wait = (start - now).total_seconds()
-    # Only wait when the window begins within the next five minutes; otherwise this run exits.
     if wait > 300:
         log(f"Outside monitoring window. Next start: {start.isoformat()}")
         raise SystemExit(0)
     log(f"Waiting until monitoring window starts at {start.isoformat()}")
     time.sleep(wait)
 
-interval = max(10, int(CONFIG.get("poll_interval_seconds", 15)))
-log(f"Monitoring window active: {start.isoformat()} through {end.isoformat()} (Moscow time)")
+interval = max(10, int(CONFIG.get("poll_interval_seconds", 10)))
+log(f"Read-only monitoring window active: {start.isoformat()} through {end.isoformat()} (Moscow time)")
 attempt = 0
 while datetime.now(TZ) <= end:
     attempt += 1
@@ -48,6 +47,7 @@ while datetime.now(TZ) <= end:
             "no_seats": "На данное событие свободных мест нет" in html,
             "waitlist": "лист ожидания" in html.lower(),
             "login_required": "Пожалуйста, авторизуйтесь" in html,
+            "guest_limit_message": "Невозможно добавить гостя" in html,
         }
         if signals["no_seats"]:
             status = "NO_SEATS_OR_WAITLIST"
@@ -57,7 +57,7 @@ while datetime.now(TZ) <= end:
             status = "PAGE_CHANGED_OR_REQUIRES_REVIEW"
         log(f"Attempt {attempt}: HTTP {code}; {status}; signals={signals}")
         if status == "PAGE_CHANGED_OR_REQUIRES_REVIEW":
-            log("Page text differs from known markers; inspect manually. No form submission is attempted.")
+            log("Inspect the official page manually. No session selection or form submission is attempted.")
     except Exception as exc:
         log(f"Attempt {attempt}: CHECK_ERROR {type(exc).__name__}: {exc}")
     remaining = (end - datetime.now(TZ)).total_seconds()
@@ -65,4 +65,4 @@ while datetime.now(TZ) <= end:
         time.sleep(min(interval, remaining))
 
 log(f"Monitoring window ended after {attempt} checks.")
-log("Read-only monitor: no login, CAPTCHA bypass, form completion, or registration submission.")
+log("Read-only monitor: no login, CAPTCHA bypass, guest addition, form completion, or registration submission.")
