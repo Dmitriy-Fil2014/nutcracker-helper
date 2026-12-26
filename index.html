@@ -35,10 +35,11 @@ a{color:var(--gold)}footer{color:#8793a8;font-size:12px;text-align:center;margin
 <p class="muted">Напоминание работает, пока эта страница открыта. Оно не проверяет наличие мест на сайте.</p>
 </section>
 <section class="card">
-<h2>Вход в аккаунт russia.ru</h2>
-<p class="muted">Откройте официальный сайт и войдите в свой личный кабинет обычным способом. Это авторизует только ваш браузер. Сейчас у проекта нет официального способа передать эту сессию в GitHub Actions или Яндекс.Диск.</p>
-<div class="notice">Не экспортируйте и не отправляйте cookies, файлы профиля браузера, пароли или SMS-коды. GitHub Actions пока не может использовать ваш вход. Мониторинг работает отдельно и только читает публичную страницу.</div>
-<div class="actions"><a class="link primary" href="https://russia.ru/events/multizanrovyi-spektakl-shhelkuncik" target="_blank" rel="noopener noreferrer">Открыть russia.ru и войти ↗</a></div>
+<h2>Вход через Яндекс ID</h2>
+<p class="muted">Нажмите кнопку ниже: откроется официальная страница входа Национального центра «Россия». Если на ней доступна кнопка Яндекс ID, выберите её и завершите вход на домене russia.ru.</p>
+<div class="notice">Авторизация выполняется самим Национальным центром через Яндекс ID. После успешного входа вернитесь к странице спектакля в этом же браузере — сайт russia.ru должен распознать вашу сессию. Наша страница не получает пароль, код или cookies и не может показать статус входа на чужом сайте.</div>
+<div class="actions"><a class="link primary" href="https://russia.ru/login" target="_blank" rel="noopener noreferrer">Войти на russia.ru через Яндекс ID ↗</a><a class="link secondary" href="https://russia.ru/events/multizanrovyi-spektakl-shhelkuncik" target="_blank" rel="noopener noreferrer">Открыть спектакль ↗</a></div>
+<p class="muted">Если вход уже выполнен в этом браузере, сразу откройте страницу спектакля. Облачный GitHub Actions не получает эту авторизацию.</p>
 </section>
 <section class="card">
 <h2>Личные данные — только на этом устройстве</h2>
