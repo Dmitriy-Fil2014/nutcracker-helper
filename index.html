@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111827"><meta name="description" content="Личная подготовительная панель для записи на спектакль «Щелкунчик».">
+<title>Щелкунчик — помощник записи</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151d31;--line:#293550;--muted:#a9b5ca;--gold:#e8c77a;--white:#f7f5ef;--green:#80d6ad}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#263451 0,transparent 55%),var(--bg);color:var(--white);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{width:min(760px,100% - 32px);margin:38px auto 60px}.eyebrow{color:var(--gold);letter-spacing:.16em;text-transform:uppercase;font-size:12px}
+h1{font-family:Georgia,serif;font-size:clamp(34px,7vw,56px);font-weight:500;line-height:1.04;margin:12px 0}
+.lead{color:var(--muted);max-width:620px}.card{background:rgba(21,29,49,.94);border:1px solid var(--line);border-radius:18px;padding:22px;margin-top:18px;box-shadow:0 12px 36px #0002}
+h2{font-size:19px;margin:0 0 12px}p{margin:8px 0}.muted{color:var(--muted);font-size:14px}
+label{display:block;color:#dce4f2;font-size:14px;margin:14px 0 6px}input{width:100%;border:1px solid #394763;background:#0d1527;color:white;border-radius:10px;padding:12px 13px;font:inherit;outline:none}input:focus{border-color:var(--gold)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}button,.link{border:0;border-radius:10px;padding:11px 15px;font:600 14px system-ui;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.primary{background:var(--gold);color:#171717}.secondary{background:#26334c;color:#f5f2e9;border:1px solid #40506e}
+.status{margin-top:12px;color:var(--green);font-size:14px;min-height:22px}.notice{border-left:3px solid var(--gold);padding:10px 13px;background:#252b37;border-radius:0 8px 8px 0;color:#e8e2d4;font-size:14px}
+.time{font:500 clamp(28px,6vw,42px) Georgia,serif;color:var(--gold);font-variant-numeric:tabular-nums;margin:6px 0}
+a{color:var(--gold)}footer{color:#8793a8;font-size:12px;text-align:center;margin-top:26px}
+</style></head>
+<body><main>
+<div class="eyebrow">Личная панель · Москва</div>
+<h1>Щелкунчик</h1>
+<p class="lead">Подготовка к регистрации на мультижанровый спектакль в Национальном центре «Россия».</p>
+<section class="card">
+<h2>Официальная страница</h2>
+<p class="muted">Открывайте регистрацию только на официальном сайте организатора.</p>
+<a class="link primary" href="https://russia.ru/events/multizanrovyi-spektakl-shhelkuncik" target="_blank" rel="noopener noreferrer">Открыть страницу спектакля ↗</a>
+</section>
+<section class="card">
+<h2>Окно напоминания</h2>
+<p class="muted">Плановое окно, которое вы указали: 14:58–15:10 по Москве. Время открытия регистрации пока не подтверждено.</p>
+<div class="time" id="clock">--:--:--</div><p class="muted" id="windowState">Часы показывают время Europe/Moscow.</p>
+<div class="actions"><button class="secondary" id="notify">Включить напоминание в браузере</button></div>
+<p class="muted">Напоминание работает, пока эта страница открыта. Оно не проверяет наличие мест на сайте.</p>
+</section>
+<section class="card">
+<h2>Личные данные — только на этом устройстве</h2>
+<p class="muted">Введите данные здесь и задайте отдельную парольную фразу. Браузер зашифрует черновик с помощью AES‑GCM. Парольная фраза не сохраняется и не отправляется на GitHub или организатору.</p>
+<div class="notice">Не используйте пароль от GitHub или russia.ru. Не вводите здесь банковские данные или документы.</div>
+<label for="phrase">Ваша отдельная парольная фраза</label><input id="phrase" type="password" autocomplete="new-password" placeholder="Придумайте длинную фразу">
+<label for="adult">ФИО взрослого</label><input id="adult" autocomplete="off" placeholder="Введите на своём устройстве">
+<label for="child">ФИО ребёнка</label><input id="child" autocomplete="off" placeholder="Введите на своём устройстве">
+<div class="actions"><button class="primary" id="save">Зашифровать и сохранить</button><button class="secondary" id="unlock">Расшифровать черновик</button><button class="secondary" id="clear">Удалить сохранённый черновик</button></div>
+<div class="status" id="status" role="status" aria-live="polite"></div>
+<p class="muted">Сохраняется только шифротекст в локальном хранилище браузера. Очистка данных сайта может удалить его. На другом устройстве черновик автоматически не появится.</p>
+</section>
+<section class="card">
+<h2>Что умеет эта версия</h2>
+<p class="muted">Показывает время и напоминание, хранит зашифрованный локальный черновик и открывает официальную страницу. Она пока не распознаёт кнопку записи, не отслеживает свободные места, не заполняет форму и не отправляет заявку. Вход и финальное подтверждение выполняйте самостоятельно на сайте организатора.</p>
+</section>
+<footer>Личный вспомогательный инструмент. Неофициальный сайт, не связан с Национальным центром «Россия».</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const enc=new TextEncoder(),dec=new TextDecoder();
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+const un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function keyFrom(pass,salt){const material=await crypto.subtle.importKey("raw",enc.encode(pass),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:310000,hash:"SHA-256"},material,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+function say(t,bad=false){$("status").textContent=t;$("status").style.color=bad?"#ff9b9b":"var(--green)"}
+$("save").addEventListener("click",async()=>{try{const p=$("phrase").value;if(p.length<12)throw Error("Парольная фраза должна содержать не менее 12 символов.");if(!$("adult").value.trim()||!$("child").value.trim())throw Error("Заполните ФИО взрослого и ребёнка.");const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),key=await keyFrom(p,salt),plain=enc.encode(JSON.stringify({adult:$("adult").value.trim(),child:$("child").value.trim()})),cipher=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,plain);localStorage.setItem("nutcracker.encrypted.v1",JSON.stringify({salt:b64(salt),iv:b64(iv),cipher:b64(cipher),version:1}));$("phrase").value="";say("Черновик зашифрован и сохранён на этом устройстве.");}catch(e){say(e.message||"Не удалось сохранить черновик.",true)}});
+$("unlock").addEventListener("click",async()=>{try{const p=$("phrase").value;if(!p)throw Error("Введите парольную фразу.");const raw=localStorage.getItem("nutcracker.encrypted.v1");if(!raw)throw Error("Сохранённый черновик не найден.");const v=JSON.parse(raw),key=await keyFrom(p,un64(v.salt)),plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:un64(v.iv)},key,un64(v.cipher)),data=JSON.parse(dec.decode(plain));$("adult").value=data.adult||"";$("child").value=data.child||"";$("phrase").value="";say("Черновик расшифрован в этом окне. Не забудьте закрыть страницу на чужом устройстве.");}catch(e){say("Не удалось расшифровать: проверьте парольную фразу.",true)}});
+$("clear").addEventListener("click",()=>{localStorage.removeItem("nutcracker.encrypted.v1");$("adult").value="";$("child").value="";$("phrase").value="";say("Локальный зашифрованный черновик удалён.")});
+function tick(){const parts=new Intl.DateTimeFormat("ru-RU",{timeZone:"Europe/Moscow",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).formatToParts(new Date());const get=t=>parts.find(x=>x.type===t)?.value||"00";const h=+get("hour"),m=+get("minute"),s=+get("second");$("clock").textContent=[h,m,s].map(x=>String(x).padStart(2,"0")).join(":");const n=h*60+m,start=14*60+58,end=15*60+10;$("windowState").textContent=n>=start&&n<=end?"Сейчас плановое окно напоминания (МСК). Проверьте официальную страницу вручную.":n<start?"Напоминание сработает в 14:58 МСК.":"Плановое окно 14:58–15:10 МСК завершено."}
+tick();setInterval(tick,1000);
+$("notify").addEventListener("click",async()=>{if(!("Notification"in window)){say("Браузер не поддерживает уведомления.",true);return}const permission=await Notification.requestPermission();if(permission!=="granted"){say("Разрешение на уведомления не выдано.",true);return}say("Уведомления разрешены. Оставьте страницу открытой.");const now=new Date(),msk=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Moscow",hour:"2-digit",minute:"2-digit",hour12:false}).format(now).split(":").map(Number),mins=msk[0]*60+msk[1],target=14*60+58,delay=((target-mins+1440)%1440)*60000-(now.getSeconds()*1000+now.getMilliseconds());setTimeout(()=>new Notification("Щелкунчик",{body:"Плановое время напоминания. Откройте официальную страницу и проверьте регистрацию вручную."}),Math.max(1000,delay));});
+</script></body></html>
