@@ -44,6 +44,19 @@ a{color:var(--gold)}footer{color:#8793a8;font-size:12px;text-align:center;margin
 <p class="muted">Для работы OAuth в настройках приложения Яндекс укажи Redirect URI точно: <code>https://dmitriy-fil2014.github.io/nutcracker-helper/</code>. Используется Authorization Code + PKCE, без публикации Client Secret.</p>
 </section>
 <section class="card">
+<h2>Автоматический браузерный помощник</h2>
+<p class="muted">Чтобы после входа через Яндекс ID помощник сам открыл официальный вход Национального центра в том же браузере и следил за страницей спектакля, запустите локальный режим на компьютере. Он использует отдельный постоянный профиль браузера и не отправляет сессию в GitHub.</p>
+<div class="notice">Это не запускается внутри обычной вкладки GitHub Pages: браузер не разрешает странице управлять другим сайтом. Для этого нужен локальный Playwright-помощник.</div>
+<ol class="muted">
+<li>Скачайте архив проекта и распакуйте его.</li>
+<li>В Яндекс OAuth добавьте Redirect URI <code>http://127.0.0.1:8765/callback</code>.</li>
+<li>В папке проекта выполните <code>python -m pip install -r requirements.txt</code> и <code>python -m playwright install chromium</code>.</li>
+<li>Запустите <code>python scripts/local_browser_helper.py</code>.</li>
+</ol>
+<div class="actions"><a class="link primary" href="https://github.com/Dmitriy-Fil2014/nutcracker-helper/archive/refs/heads/main.zip">Скачать помощник для компьютера ↗</a><a class="link secondary" href="https://github.com/Dmitriy-Fil2014/nutcracker-helper">Открыть исходный код ↗</a></div>
+<p class="muted">В открывшемся окне браузера войдите через Яндекс ID и подтвердите вход на russia.ru, если сайт это запросит. После этого помощник проверяет страницу раз в 30 секунд. Регистрацию он не отправляет.</p>
+</section>
+<section class="card">
 <h2>Личные данные — только на этом устройстве</h2>
 <p class="muted">Введите данные здесь и задайте отдельную парольную фразу. Браузер зашифрует черновик с помощью AES‑GCM. Парольная фраза не сохраняется и не отправляется на GitHub или организатору.</p>
 <div class="notice">Пароль от аккаунта russia.ru здесь не нужен. Не вводите банковские данные или документы.</div>
