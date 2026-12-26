@@ -35,6 +35,12 @@ a{color:var(--gold)}footer{color:#8793a8;font-size:12px;text-align:center;margin
 <p class="muted">Напоминание работает, пока эта страница открыта. Оно не проверяет наличие мест на сайте.</p>
 </section>
 <section class="card">
+<h2>Вход в аккаунт russia.ru</h2>
+<p class="muted">Откройте официальный сайт и войдите в свой личный кабинет обычным способом. Это авторизует только ваш браузер. Сейчас у проекта нет официального способа передать эту сессию в GitHub Actions или Яндекс.Диск.</p>
+<div class="notice">Не экспортируйте и не отправляйте cookies, файлы профиля браузера, пароли или SMS-коды. GitHub Actions пока не может использовать ваш вход. Мониторинг работает отдельно и только читает публичную страницу.</div>
+<div class="actions"><a class="link primary" href="https://russia.ru/events/multizanrovyi-spektakl-shhelkuncik" target="_blank" rel="noopener noreferrer">Открыть russia.ru и войти ↗</a></div>
+</section>
+<section class="card">
 <h2>Личные данные — только на этом устройстве</h2>
 <p class="muted">Введите данные здесь и задайте отдельную парольную фразу. Браузер зашифрует черновик с помощью AES‑GCM. Парольная фраза не сохраняется и не отправляется на GitHub или организатору.</p>
 <div class="notice">Пароль от аккаунта russia.ru здесь не нужен. Не вводите банковские данные или документы.</div>
@@ -44,7 +50,10 @@ a{color:var(--gold)}footer{color:#8793a8;font-size:12px;text-align:center;margin
 <label for="adultDob">Дата рождения взрослого</label><input id="adultDob" type="date" autocomplete="off">
 <h3>Ребёнок</h3>
 <label for="child">Фамилия, имя, отчество ребёнка</label><input id="child" autocomplete="off" placeholder="Введите ФИО ребёнка">
-<label for="childDob">Дата рождения ребёнка</label><input id="childDob" type="date" autocomplete="off">\n<h3>Контакты для регистрации</h3>\n<label for="phone">Телефон</label><input id="phone" type="tel" autocomplete="tel" placeholder="+7 …">\n<label for="email">Электронная почта</label><input id="email" type="email" autocomplete="email" placeholder="name@example.com">\n<p class="muted">Контакты необязательны. Заполняйте их, только если они нужны для официальной регистрации.</p>
+<label for="childDob">Дата рождения ребёнка</label><input id="childDob" type="date" autocomplete="off">
+<h3>Контакты для регистрации</h3>
+<label for="phone">Телефон</label><input id="phone" type="tel" autocomplete="tel" placeholder="+7 …">
+<label for="email">Электронная почта</label><input id="email" type="email" autocomplete="email" placeholder="name@example.com">\n<p class="muted">Контакты необязательны. Заполняйте их, только если они нужны для официальной регистрации.</p>
 <p class="muted">Указана дата рождения целиком, не только год. Заполняйте только те сведения, которые запросит официальная форма.</p>
 <div class="actions"><button class="primary" id="save">Зашифровать и сохранить</button><button class="secondary" id="unlock">Расшифровать черновик</button><button class="secondary" id="clear">Удалить сохранённый черновик</button></div>
 <div class="status" id="status" role="status" aria-live="polite"></div>
@@ -52,7 +61,7 @@ a{color:var(--gold)}footer{color:#8793a8;font-size:12px;text-align:center;margin
 </section>
 <section class="card">
 <h2>Что умеет эта версия</h2>
-<p class="muted">Показывает время и напоминание, хранит зашифрованный локальный черновик и открывает официальную страницу. Она пока не распознаёт кнопку записи, не отслеживает свободные места, не заполняет форму и не отправляет заявку. На официальной странице указано, что для посещения нужна регистрация после авторизации в личном кабинете. Войдите там самостоятельно; помощник не получает ваш пароль. Точные дополнительные поля формы регистрации на странице сейчас публично не отображаются, поэтому мы не будем угадывать их.</p>
+<p class="muted">Показывает время и напоминание, хранит зашифрованный локальный черновик и открывает официальную страницу. Облачный workflow проверяет только публичную страницу по расписанию. Он не использует вашу авторизацию, не распознаёт доступность сеансов надёжно, не заполняет форму и не отправляет заявку. Передать сессию в GitHub Actions через эту страницу технически нельзя: браузерная сессия защищена сайтом и не доступна странице помощника. Для полноценной облачной авторизации нужен официальный API/OAuth или иной разрешённый организатором способ.</p>
 </section>
 <footer>Личный вспомогательный инструмент. Неофициальный сайт, не связан с Национальным центром «Россия».</footer>
 </main>
