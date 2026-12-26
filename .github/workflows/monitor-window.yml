@@ -2,8 +2,6 @@ name: Moscow-time event window monitor
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "*/5 * * * *"
 
 permissions:
   contents: read
