@@ -1,0 +1,35 @@
+name: Verify russia.ru account login
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  login-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Playwright
+        run: |
+          python -m pip install --upgrade pip
+          pip install playwright
+          playwright install --with-deps chromium
+      - name: Open russia.ru and verify login
+        env:
+          RUSSIA_LOGIN: ${{ secrets.RUSSIA_LOGIN }}
+          RUSSIA_PASSWORD: ${{ secrets.RUSSIA_PASSWORD }}
+        run: python scripts/login_check.py
+      - name: Upload diagnostic screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: russia-login-diagnostics
+          path: artifacts/
+          if-no-files-found: ignore
+          retention-days: 2
