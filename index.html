@@ -35,11 +35,13 @@ a{color:var(--gold)}footer{color:#8793a8;font-size:12px;text-align:center;margin
 <p class="muted">Напоминание работает, пока эта страница открыта. Оно не проверяет наличие мест на сайте.</p>
 </section>
 <section class="card">
-<h2>Вход через Яндекс ID</h2>
-<p class="muted">Нажмите кнопку ниже: откроется официальная страница входа Национального центра «Россия». Если на ней доступна кнопка Яндекс ID, выберите её и завершите вход на домене russia.ru.</p>
-<div class="notice">Авторизация выполняется самим Национальным центром через Яндекс ID. После успешного входа вернитесь к странице спектакля в этом же браузере — сайт russia.ru должен распознать вашу сессию. Наша страница не получает пароль, код или cookies и не может показать статус входа на чужом сайте.</div>
-<div class="actions"><a class="link primary" href="https://russia.ru/login" target="_blank" rel="noopener noreferrer">Войти на russia.ru через Яндекс ID ↗</a><a class="link secondary" href="https://russia.ru/events/multizanrovyi-spektakl-shhelkuncik" target="_blank" rel="noopener noreferrer">Открыть спектакль ↗</a></div>
-<p class="muted">Если вход уже выполнен в этом браузере, сразу откройте страницу спектакля. Облачный GitHub Actions не получает эту авторизацию.</p>
+<h2>Вход в помощник через Яндекс ID</h2>
+<p class="muted">Войдите в это приложение через зарегистрированный OAuth Client ID. После согласия Яндекса помощник запросит базовый профиль и покажет, что вход выполнен.</p>
+<div class="notice">Это авторизует вас только в помощнике. Яндекс OAuth не передаёт нашему сайту пароль и не создаёт автоматически сессию Национального центра «Россия». Токен хранится только в памяти этой вкладки и не записывается в localStorage или GitHub.</div>
+<div class="actions"><button class="primary" id="yandexLogin">Войти через Яндекс ID</button><button class="secondary" id="yandexLogout" hidden>Выйти из помощника</button><a class="link secondary" href="https://russia.ru/login" target="_blank" rel="noopener noreferrer">Открыть вход russia.ru ↗</a></div>
+<p class="status" id="yandexStatus" role="status" aria-live="polite">Не выполнен вход.</p>
+<p class="muted" id="yandexProfile"></p>
+<p class="muted">Для работы OAuth в настройках приложения Яндекс укажи Redirect URI точно: <code>https://dmitriy-fil2014.github.io/nutcracker-helper/</code>. Используется Authorization Code + PKCE, без публикации Client Secret.</p>
 </section>
 <section class="card">
 <h2>Личные данные — только на этом устройстве</h2>
@@ -68,6 +70,52 @@ a{color:var(--gold)}footer{color:#8793a8;font-size:12px;text-align:center;margin
 </main>
 <script>
 const $=id=>document.getElementById(id);
+// Yandex ID OAuth (Authorization Code + PKCE). Client ID is public; no client secret is embedded.
+const YANDEX_CLIENT_ID="a6ab5d9832b94d998867baa38c416a1e";
+const YANDEX_REDIRECT_URI="https://dmitriy-fil2014.github.io/nutcracker-helper/";
+let yandexAccessToken=null;
+const toB64Url=bytes=>btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/,"");
+const randomVerifier=()=>{const a=crypto.getRandomValues(new Uint8Array(32));return toB64Url(a)};
+async function sha256b64url(value){return toB64Url(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value)))}
+function yandexMessage(message,bad=false){$("yandexStatus").textContent=message;$("yandexStatus").style.color=bad?"#ff9b9b":"var(--green)"}
+function cleanOAuthParams(){const u=new URL(location.href);u.searchParams.delete("code");u.searchParams.delete("state");u.searchParams.delete("error");u.searchParams.delete("error_description");history.replaceState(null,"",u.pathname+u.hash)}
+async function finishYandexOAuth(){
+ const params=new URLSearchParams(location.search),code=params.get("code"),returnedState=params.get("state"),error=params.get("error");
+ if(error){cleanOAuthParams();sessionStorage.removeItem("yandex_pkce_verifier");sessionStorage.removeItem("yandex_oauth_state");yandexMessage("Яндекс не завершил авторизацию: "+(params.get("error_description")||error),true);return}
+ if(!code)return;
+ const expectedState=sessionStorage.getItem("yandex_oauth_state"),verifier=sessionStorage.getItem("yandex_pkce_verifier");
+ cleanOAuthParams();
+ if(!verifier||!expectedState||returnedState!==expectedState){yandexMessage("Не удалось проверить OAuth state. Начните вход заново.",true);return}
+ sessionStorage.removeItem("yandex_oauth_state");sessionStorage.removeItem("yandex_pkce_verifier");
+ try{
+  const body=new URLSearchParams({grant_type:"authorization_code",code,client_id:YANDEX_CLIENT_ID,redirect_uri:YANDEX_REDIRECT_URI,code_verifier:verifier});
+  const tokenResponse=await fetch("https://oauth.yandex.ru/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body});
+  if(!tokenResponse.ok)throw new Error("Яндекс не принял обмен кода (HTTP "+tokenResponse.status+"). Проверь Redirect URI и настройки PKCE.");
+  const tokenData=await tokenResponse.json();
+  if(!tokenData.access_token)throw new Error(tokenData.error_description||tokenData.error||"Яндекс не вернул OAuth-токен.");
+  yandexAccessToken=tokenData.access_token;
+  const profileResponse=await fetch("https://login.yandex.ru/info?format=json",{headers:{Authorization:"OAuth "+yandexAccessToken}});
+  if(!profileResponse.ok)throw new Error("Не удалось получить профиль Яндекс ID (HTTP "+profileResponse.status+").");
+  const profile=await profileResponse.json();
+  $("yandexProfile").textContent=(profile.display_name||profile.login||"Пользователь Яндекс ID")+(profile.default_email?" · "+profile.default_email:"");
+  $("yandexLogout").hidden=false;$("yandexLogin").textContent="Войти другим аккаунтом";
+  yandexMessage("Вход в помощник через Яндекс ID выполнен. ID аккаунта: "+(profile.id||"получен"));
+ }catch(e){yandexAccessToken=null;yandexMessage((e.message||"Ошибка OAuth.")+" Если браузер блокирует запросы, потребуется серверный OAuth callback.",true)}
+}
+$("yandexLogin").addEventListener("click",async()=>{
+ try{
+  const verifier=randomVerifier(),state=randomVerifier(),challenge=await sha256b64url(verifier);
+  sessionStorage.setItem("yandex_pkce_verifier",verifier);sessionStorage.setItem("yandex_oauth_state",state);
+  const u=new URL("https://oauth.yandex.ru/authorize");
+  u.searchParams.set("response_type","code");u.searchParams.set("client_id",YANDEX_CLIENT_ID);
+  u.searchParams.set("redirect_uri",YANDEX_REDIRECT_URI);u.searchParams.set("state",state);
+  u.searchParams.set("code_challenge",challenge);u.searchParams.set("code_challenge_method","S256");
+  location.assign(u.toString());
+ }catch(e){yandexMessage("Не удалось начать вход: "+(e.message||"ошибка браузера"),true)}
+});
+$("yandexLogout").addEventListener("click",()=>{yandexAccessToken=null;$("yandexProfile").textContent="";$("yandexLogout").hidden=true;$("yandexLogin").textContent="Войти через Яндекс ID";yandexMessage("Вы вышли из помощника. Сессия Яндекса в самом браузере может сохраниться.")});
+finishYandexOAuth();
+
 const enc=new TextEncoder(),dec=new TextDecoder();
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
 const un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
